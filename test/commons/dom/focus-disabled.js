@@ -74,6 +74,14 @@ describe('dom.focus-disabled', () => {
     assert.isTrue(focusDisabled(vNode));
   });
 
+  it('caches the result on the virtual node', () => {
+    const vNode = queryFixture('<button id="target" disabled></button>');
+
+    assert.isTrue(focusDisabled(vNode));
+    vNode.actualNode.removeAttribute('disabled');
+    assert.isTrue(focusDisabled(vNode.actualNode));
+  });
+
   describe('SerialVirtualNode', () => {
     it('returns false if element is hidden for everyone', () => {
       const vNode = new axe.SerialVirtualNode({
@@ -84,6 +92,15 @@ describe('dom.focus-disabled', () => {
       });
 
       assert.isFalse(focusDisabled(vNode));
+    });
+
+    it('returns true for a disabled button', () => {
+      const vNode = new axe.SerialVirtualNode({
+        nodeName: 'button',
+        attributes: { disabled: true }
+      });
+
+      assert.isTrue(focusDisabled(vNode));
     });
   });
 });

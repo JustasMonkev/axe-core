@@ -172,4 +172,50 @@ describe('dom.isFocusable', () => {
 
     assert.isFalse(axe.commons.dom.isFocusable(el));
   });
+
+  it('caches the result on the virtual node', () => {
+    fixture.innerHTML = '<div id="target" tabindex="0"></div>';
+    const el = document.getElementById('target');
+    const tree = flatTreeSetup(fixture);
+    const vNode = axe.utils.getNodeFromTree(tree[0], el);
+
+    assert.isTrue(axe.commons.dom.isFocusable(el));
+    el.removeAttribute('tabindex');
+    assert.isTrue(axe.commons.dom.isFocusable(vNode));
+    assert.isTrue(vNode.isFocusable);
+  });
+
+  it('shares its cache with the VirtualNode#isFocusable getter', () => {
+    fixture.innerHTML = '<div id="target" tabindex="0"></div>';
+    const el = document.getElementById('target');
+    const tree = flatTreeSetup(fixture);
+    const vNode = axe.utils.getNodeFromTree(tree[0], el);
+
+    assert.isTrue(vNode.isFocusable);
+    el.removeAttribute('tabindex');
+    assert.isTrue(axe.commons.dom.isFocusable(el));
+  });
+
+  describe('SerialVirtualNode', () => {
+    it('returns true for a button', () => {
+      const vNode = new axe.SerialVirtualNode({ nodeName: 'button' });
+      assert.isTrue(axe.commons.dom.isFocusable(vNode));
+    });
+
+    it('returns false for a disabled button', () => {
+      const vNode = new axe.SerialVirtualNode({
+        nodeName: 'button',
+        attributes: { disabled: true }
+      });
+      assert.isFalse(axe.commons.dom.isFocusable(vNode));
+    });
+
+    it('returns true for a div with tabindex', () => {
+      const vNode = new axe.SerialVirtualNode({
+        nodeName: 'div',
+        attributes: { tabindex: '-1' }
+      });
+      assert.isTrue(axe.commons.dom.isFocusable(vNode));
+    });
+  });
 });
