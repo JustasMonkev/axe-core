@@ -538,6 +538,22 @@ describe('aria.implicitRole', () => {
     assert.equal(implicitRole(node), 'gridcell');
   });
 
+  it('should return cell for "td" in a table nested in a grid', () => {
+    fixture.innerHTML =
+      '<table role="grid"><tr><td><table><tr><td id="target"></td></tr></table></td></tr></table>';
+    const node = fixture.querySelector('#target');
+    flatTreeSetup(fixture);
+    assert.equal(implicitRole(node), 'cell');
+  });
+
+  it('should return gridcell for "td" in a grid nested in a table', () => {
+    fixture.innerHTML =
+      '<table><tr><td><table role="treegrid"><tr><td id="target"></td></tr></table></td></tr></table>';
+    const node = fixture.querySelector('#target');
+    flatTreeSetup(fixture);
+    assert.equal(implicitRole(node), 'gridcell');
+  });
+
   it('should return rowheader for "th[scope=row]"', () => {
     fixture.innerHTML = '<table><th id="target" scope="row"></th></table>';
     const node = fixture.querySelector('#target');
