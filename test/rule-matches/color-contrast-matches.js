@@ -39,6 +39,41 @@ describe('color-contrast-matches', () => {
     assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
   });
 
+  it('should not match when the text is only in descendants', () => {
+    fixture.innerHTML = html`
+      <div id="target">
+        <span id="child">My text</span>
+      </div>
+    `;
+    const target = fixture.querySelector('#target');
+    const child = fixture.querySelector('#child');
+    axe.testUtils.flatTreeSetup(fixture);
+    assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+    assert.isTrue(rule.matches(child, axe.utils.getNodeFromTree(child)));
+  });
+
+  it('should not match when the text is only whitespace', () => {
+    fixture.innerHTML =
+      '<div id="target">&nbsp; \n\t<br>&nbsp;<span></span> </div>';
+    const target = fixture.querySelector('#target');
+    axe.testUtils.flatTreeSetup(fixture);
+    assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+  });
+
+  it('should not match when the text is in a comment', () => {
+    fixture.innerHTML = '<div id="target"><!-- My text --></div>';
+    const target = fixture.querySelector('#target');
+    axe.testUtils.flatTreeSetup(fixture);
+    assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
+  });
+
+  it('should match a form element without text', () => {
+    fixture.innerHTML = '<textarea id="target"></textarea>';
+    const target = fixture.querySelector('#target');
+    axe.testUtils.flatTreeSetup(fixture);
+    assert.isTrue(rule.matches(target, axe.utils.getNodeFromTree(target)));
+  });
+
   it('should not match when text only contains emoji', () => {
     fixture.innerHTML = html`
       <div style="color: yellow; background-color: white;" id="target">🌎</div>
