@@ -1400,6 +1400,52 @@ x
       );
       assert.isUndefined(contrastEvaluate.apply(checkContext, params));
     });
+
+    it('compares the pseudo element area of a shared ancestor with the size of each node', () => {
+      const params = checkSetup(html`
+        <style>
+          #parent {
+            position: relative;
+          }
+          #parent:before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: red;
+          }
+        </style>
+        <div id="parent" style="color: #000; background: #fff">
+          <span id="target" style="display: inline-block; width: 30px">
+            Small
+          </span>
+          <span id="large" style="display: inline-block; width: 300px">
+            Large
+          </span>
+        </div>
+      `);
+      const parent = fixture.querySelector('#parent');
+      const large = fixture.querySelector('#large');
+      const largeVNode = axe.utils.getNodeFromTree(large);
+      const spy = sinon.spy(window, 'getComputedStyle');
+      try {
+        assert.isUndefined(contrastEvaluate.apply(checkContext, params));
+        assert.equal(checkContext._data.messageKey, 'pseudoContent');
+        assert.deepEqual(checkContext._relatedNodes, [parent]);
+
+        checkContext.reset();
+        assert.isTrue(
+          contrastEvaluate.call(checkContext, large, params[1], largeVNode)
+        );
+
+        const parentPseudoCalls = spy
+          .getCalls()
+          .filter(call => call.args[0] === parent && call.args[1]);
+        assert.lengthOf(parentPseudoCalls, 2); // :before and :after, once each
+      } finally {
+        spy.restore();
+      }
+    });
   });
 
   it('returns colors across Shadow DOM boundaries', () => {
