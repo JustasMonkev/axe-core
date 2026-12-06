@@ -134,6 +134,47 @@ describe('create-grid', () => {
       createGrid();
       assert.lengthOf(vNode._stackingOrder, 2);
     });
+
+    it('calculates the same stacking order whichever node is read first', () => {
+      const vNode = queryFixture(html`
+        <div id="outer" style="opacity: 0.2">
+          <div style="position: relative; z-index: 3">
+            <div id="target">Hello world</div>
+          </div>
+        </div>
+      `);
+      createGrid();
+      const vOuter = vNode.parent.parent;
+      assert.lengthOf(vNode._stackingOrder, 2);
+      assert.equal(vNode._stackingOrder[1].stackLevel, 3);
+      assert.lengthOf(vOuter._stackingOrder, 1);
+      assert.strictEqual(vOuter._stackingOrder[0], vNode._stackingOrder[0]);
+      assert.strictEqual(vNode._stackingOrder[0].vNode, vOuter);
+      assert.strictEqual(vNode._stackingOrder[1].vNode, vNode.parent);
+    });
+
+    it('calculates the stacking order of deeply nested nodes', () => {
+      const depth = 20;
+      fixture = fixtureSetup(
+        '<div style="opacity: 0.5">'.repeat(depth) +
+          'Hello world' +
+          '</div>'.repeat(depth)
+      );
+      createGrid();
+      let vNode = fixture;
+      while (vNode.children.length) {
+        vNode = vNode.children[0];
+      }
+      assert.equal(vNode.parent._stackingOrder.length, depth);
+    });
+
+    it('uses a stacking order assigned after the grid is created', () => {
+      const vNode = queryFixture('<div id="target">Hello world</div>');
+      createGrid();
+      const stackingOrder = [];
+      vNode._stackingOrder = stackingOrder;
+      assert.strictEqual(vNode._stackingOrder, stackingOrder);
+    });
   });
 
   describe('hidden elements', () => {
