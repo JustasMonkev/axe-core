@@ -128,6 +128,44 @@ describe('Rule', () => {
 
         assert.lengthOf(result, 0);
       });
+      it('should filter hidden elements once per selected array', () => {
+        fixtureSetup(
+          '<div style="display: none"><span>hidden</span></div><p>visible</p>'
+        );
+        const context = {
+          include: [axe.utils.getFlattenedTree(fixture)[0]]
+        };
+        const ruleA = new Rule({ selector: 'p, span' });
+        const ruleB = new Rule({ selector: 'p, span' });
+        axe._selectCache = [];
+        try {
+          const resultA = ruleA.gather(context);
+          const resultB = ruleB.gather(context);
+          assert.deepEqual(
+            resultA.map(n => n.actualNode),
+            [fixture.querySelector('p')]
+          );
+          assert.strictEqual(resultA, resultB);
+        } finally {
+          axe._selectCache = undefined;
+        }
+      });
+
+      it('should filter each new selection', () => {
+        fixtureSetup('<p>visible</p>');
+        const rule = new Rule({ selector: 'p' });
+        const resultA = rule.gather({
+          include: [axe.utils.getFlattenedTree(fixture)[0]]
+        });
+        fixture.firstChild.style.display = 'none';
+        axe._cache.clear();
+        const resultB = rule.gather({
+          include: [axe.utils.getFlattenedTree(fixture)[0]]
+        });
+        assert.lengthOf(resultA, 1);
+        assert.lengthOf(resultB, 0);
+      });
+
       it('should include hidden elements if excludeHidden is false', () => {
         fixtureSetup('<div style="display: none"></div>');
 
