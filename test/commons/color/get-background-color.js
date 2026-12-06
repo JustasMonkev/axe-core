@@ -1271,6 +1271,70 @@ describe('color.getBackgroundColor', () => {
     assertColorsClose(actual, expected);
   });
 
+  it('reads the style of an element in several background stacks once', () => {
+    fixture.innerHTML = html`
+      <div id="parent" style="background: rgba(255, 0, 0, 0.5)">
+        <span id="first">First</span>
+        <span id="second">Second</span>
+      </div>
+    `;
+    axe.testUtils.flatTreeSetup(fixture);
+    const parent = document.getElementById('parent');
+    const expected = new axe.commons.color.Color(255, 128, 128, 1);
+    const firstColor = axe.commons.color.getBackgroundColor(
+      document.getElementById('first'),
+      []
+    );
+    assertColorsClose(firstColor, expected);
+
+    const spy = sinon.spy(window, 'getComputedStyle');
+    try {
+      const bgNodes = [];
+      const secondColor = axe.commons.color.getBackgroundColor(
+        document.getElementById('second'),
+        bgNodes
+      );
+      assertColorsClose(secondColor, expected);
+      assert.include(bgNodes, parent);
+
+      const parentCalls = spy
+        .getCalls()
+        .filter(call => call.args[0] === parent);
+      assert.equal(parentCalls.length, 0);
+    } finally {
+      spy.restore();
+    }
+  });
+
+  it('reads the style of a background element that is not in the tree', () => {
+    fixture.innerHTML = html`
+      <div
+        id="parent"
+        style="background-image: linear-gradient(red, blue); height: 40px"
+      >
+        <span id="first">First</span>
+        <span id="second">Second</span>
+      </div>
+    `;
+    axe.testUtils.flatTreeSetup(fixture);
+    const parent = document.getElementById('parent');
+    // creates the grid
+    assert.isNull(
+      axe.commons.color.getBackgroundColor(document.getElementById('first'))
+    );
+    axe.commons.color.incompleteData.clear();
+
+    axe._cache.get('nodeMap').delete(parent);
+    const bgNodes = [];
+    const actual = axe.commons.color.getBackgroundColor(
+      document.getElementById('second'),
+      bgNodes
+    );
+    assert.isNull(actual);
+    assert.deepEqual(bgNodes, [parent]);
+    assert.equal(axe.commons.color.incompleteData.get('bgColor'), 'bgGradient');
+  });
+
   describe('body and document', () => {
     it('returns the body background', () => {
       fixture.innerHTML = '<div id="target">elm</div>';
