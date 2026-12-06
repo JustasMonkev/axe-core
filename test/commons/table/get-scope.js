@@ -426,4 +426,36 @@ describe('table.getScope', () => {
     axe.testUtils.flatTreeSetup(fixture.firstElementChild);
     assert.equal(axe.commons.table.getScope(target), 'auto');
   });
+  it('returns the scope of each header in the same table', () => {
+    fixture.innerHTML = html`
+      <table>
+        <tr>
+          <th id="corner">corner</th>
+          <th id="colHeader">col</th>
+          <th id="colHeader2">col</th>
+        </tr>
+        <tr>
+          <th id="rowHeader">row</th>
+          <td>data</td>
+          <th id="autoHeader">auto</th>
+        </tr>
+        <tr>
+          <th id="rowHeader2">row</th>
+          <td>data</td>
+          <td>data</td>
+        </tr>
+      </table>
+    `;
+    axe.testUtils.flatTreeSetup(fixture.firstElementChild);
+    const { getScope } = axe.commons.table;
+    assert.equal(getScope($id('corner')), 'col');
+    assert.equal(getScope($id('rowHeader')), 'row');
+    assert.equal(getScope($id('autoHeader')), 'auto');
+    assert.equal(getScope($id('colHeader2')), 'col');
+    assert.equal(getScope($id('rowHeader2')), 'row');
+    assert.equal(getScope($id('colHeader')), 'col');
+    // repeated calls return the same result
+    assert.equal(getScope($id('autoHeader')), 'auto');
+    assert.equal(getScope($id('rowHeader')), 'row');
+  });
 });
