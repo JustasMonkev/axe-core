@@ -71,4 +71,34 @@ describe('dom.getOverflowHiddenAncestors', () => {
     const actual = getOverflowHiddenAncestors(vNode);
     assert.deepEqual(ids(actual), ['2']);
   });
+
+  it('returns the same result when an ancestor was looked up first', () => {
+    const vNode = queryFixture(html`
+      <div id="1" style="overflow: hidden">
+        <div id="2">
+          <div id="3" style="overflow: hidden">
+            <div id="target"></div>
+          </div>
+        </div>
+      </div>
+    `);
+    const vMiddle = vNode.parent.parent;
+    assert.deepEqual(ids(getOverflowHiddenAncestors(vMiddle)), ['1']);
+    assert.deepEqual(ids(getOverflowHiddenAncestors(vNode)), ['3', '1']);
+    assert.deepEqual(ids(getOverflowHiddenAncestors(vNode.parent)), ['3', '1']);
+    assert.deepEqual(ids(getOverflowHiddenAncestors(vMiddle)), ['1']);
+  });
+
+  it('returns an empty array without a node', () => {
+    assert.deepEqual(getOverflowHiddenAncestors(null), []);
+  });
+
+  it('works with virtual nodes without a cache', () => {
+    const vParent = new axe.SerialVirtualNode({ nodeName: 'div' });
+    const vNode = new axe.SerialVirtualNode({ nodeName: 'div' });
+    vNode.parent = vParent;
+    vParent.getComputedStylePropertyValue = () => 'hidden';
+    vNode.getComputedStylePropertyValue = () => 'visible';
+    assert.deepEqual(getOverflowHiddenAncestors(vNode), [vParent]);
+  });
 });
