@@ -106,6 +106,45 @@ describe('axe.utils.getScroll', () => {
     assert.equal(actual.left, 0);
   });
 
+  it('returns undefined when element only scrolls in the direction it does not overflow', () => {
+    const target = queryFixture(html`
+      <div
+        id="target"
+        style="height: 200px; width: 200px; overflow-x: auto; overflow-y: hidden"
+      >
+        <div style="height: 2000px; width: 100px; background-color: pink;">
+          <p>Content</p>
+        </div>
+      </div>
+    `);
+    const actual = axe.utils.getScroll(target.actualNode);
+    assert.isUndefined(actual);
+  });
+
+  it('returns scroll offset when element overflows in the direction it scrolls', () => {
+    const target = queryFixture(html`
+      <div
+        id="target"
+        style="height: 200px; width: 200px; overflow-x: hidden; overflow-y: auto"
+      >
+        <div style="height: 2000px; width: 100px; background-color: pink;">
+          <p>Content</p>
+        </div>
+      </div>
+    `);
+    target.actualNode.scrollTop = 10;
+    const actual = axe.utils.getScroll(target.actualNode);
+    assert.isDefined(actual);
+    assert.equal(actual.elm, target.actualNode);
+    assert.equal(actual.top, 10);
+    assert.equal(actual.left, 0);
+  });
+
+  it('returns undefined for a text node', () => {
+    fixture.innerHTML = 'Hello';
+    assert.isUndefined(axe.utils.getScroll(fixture.firstChild));
+  });
+
   describe('shadowDOM - axe.utils.getScroll', () => {
     before(function () {
       if (!shadowSupported) {
