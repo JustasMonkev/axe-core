@@ -139,6 +139,28 @@ describe('dom.isVisibleOnScreen', () => {
     assert.isTrue(isVisibleOnScreen(vNode));
   });
 
+  it('should not reuse the result of a node for its use as an ancestor', () => {
+    const vNode = queryFixture(html`
+      <div id="parent" style="visibility: hidden;">
+        <div id="target" style="visibility: visible;">Hi</div>
+      </div>
+    `);
+
+    assert.isFalse(isVisibleOnScreen(vNode.parent));
+    assert.isTrue(isVisibleOnScreen(vNode));
+  });
+
+  it('should not reuse the result of an ancestor for the node itself', () => {
+    const vNode = queryFixture(html`
+      <div id="parent" style="visibility: hidden;">
+        <div id="target" style="visibility: visible;">Hi</div>
+      </div>
+    `);
+
+    assert.isTrue(isVisibleOnScreen(vNode));
+    assert.isFalse(isVisibleOnScreen(vNode.parent));
+  });
+
   it('should detect clip rect hidden text technique', () => {
     const clip = `
       clip: rect(1px 1px 1px 1px);

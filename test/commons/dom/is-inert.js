@@ -80,6 +80,20 @@ describe('dom.isInert', () => {
     assert.isFalse(isInert(vNode));
   });
 
+  it('keeps the result of a node and its use as an ancestor apart', () => {
+    fixture.innerHTML = html`
+      <dialog id="modal"><span>Hello</span></dialog>
+      <div id="target">World</div>
+    `;
+    document.querySelector('#modal').showModal();
+    const tree = flatTreeSetup(fixture);
+    const vNode = axe.utils.querySelectorAll(tree, '#target')[0];
+
+    assert.isTrue(isInert(vNode, { skipAncestors: true }));
+    assert.isFalse(isInert(vNode, { skipAncestors: true, isAncestor: true }));
+    assert.isTrue(isInert(vNode, { skipAncestors: true }));
+  });
+
   describe('options.skipAncestors', () => {
     it('returns false for ancestor with inert', () => {
       const vNode = queryFixture(

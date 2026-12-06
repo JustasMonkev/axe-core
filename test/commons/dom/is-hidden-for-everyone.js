@@ -169,6 +169,20 @@ describe('dom.isHiddenForEveryone', () => {
     assert.isFalse(actual);
   });
 
+  it('should keep the result of a node and its use as an ancestor apart', () => {
+    const vNode = queryFixture(html`
+      <div style="visibility:hidden">
+        <div id="target">I am hidden</div>
+      </div>
+    `);
+    const parent = vNode.parent;
+    assert.isTrue(isHiddenForEveryone(parent, { skipAncestors: true }));
+    assert.isFalse(
+      isHiddenForEveryone(parent, { skipAncestors: true, isAncestor: true })
+    );
+    assert.isTrue(isHiddenForEveryone(parent, { skipAncestors: true }));
+  });
+
   it('should return false and compute how `visibility` of self and parent is configured', () => {
     const vNode = queryFixture(html`
       <div style="visibility:hidden">
