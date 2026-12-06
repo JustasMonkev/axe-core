@@ -29,5 +29,5 @@
     "aria-labelledby",
     "non-empty-title"
   ],
-  "none": []
+  "none": ["non-descriptive-alt"]
 }

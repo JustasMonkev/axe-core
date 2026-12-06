@@ -1,0 +1,46 @@
+{
+  "id": "non-descriptive-alt",
+  "evaluate": "non-descriptive-alt-evaluate",
+  "options": {
+    "extensions": [
+      "apng",
+      "avif",
+      "bmp",
+      "gif",
+      "heic",
+      "ico",
+      "jfif",
+      "jpeg",
+      "jpg",
+      "png",
+      "svg",
+      "tif",
+      "tiff",
+      "webp"
+    ],
+    "placeholders": [
+      "alt",
+      "alt text",
+      "blank",
+      "graphic",
+      "image",
+      "img",
+      "photo",
+      "picture",
+      "placeholder",
+      "spacer",
+      "untitled"
+    ]
+  },
+  "metadata": {
+    "impact": "serious",
+    "messages": {
+      "pass": "Element's text alternative is not a file name or placeholder text",
+      "fail": {
+        "default": "Element's text alternative \"${data.name}\" does not describe the image",
+        "fileName": "Element's text alternative is the file name \"${data.name}\", which does not describe the image",
+        "placeholder": "Element's text alternative is the placeholder text \"${data.name}\", which does not describe the image"
+      }
+    }
+  }
+}

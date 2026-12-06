@@ -17,7 +17,11 @@
     ["#violation13"],
     ["#violation14"],
     ["#violation15"],
-    ["#violation16"]
+    ["#violation16"],
+    ["#violation17"],
+    ["#violation18"],
+    ["#violation19"],
+    ["#violation20"]
   ],
   "passes": [
     ["#pass1"],
@@ -32,6 +36,9 @@
     ["#pass10"],
     ["#pass11"],
     ["#pass12"],
-    ["#pass13"]
+    ["#pass13"],
+    ["#pass14"],
+    ["#pass15"],
+    ["#pass16"]
   ]
 }

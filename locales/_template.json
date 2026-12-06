@@ -835,6 +835,14 @@
       "pass": "Form field does not have multiple label elements",
       "incomplete": "Multiple label elements is not widely supported in assistive technologies. Ensure the first label contains all necessary information."
     },
+    "non-descriptive-alt": {
+      "pass": "Element's text alternative is not a file name or placeholder text",
+      "fail": {
+        "default": "Element's text alternative \"${data.name}\" does not describe the image",
+        "fileName": "Element's text alternative is the file name \"${data.name}\", which does not describe the image",
+        "placeholder": "Element's text alternative is the placeholder text \"${data.name}\", which does not describe the image"
+      }
+    },
     "title-only": {
       "pass": "Form element does not solely use title attribute for its label",
       "fail": "Only title used to generate label for form element"

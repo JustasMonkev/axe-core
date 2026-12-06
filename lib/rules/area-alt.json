@@ -26,5 +26,5 @@
   },
   "all": [],
   "any": ["non-empty-alt", "aria-label", "aria-labelledby", "non-empty-title"],
-  "none": []
+  "none": ["non-descriptive-alt"]
 }

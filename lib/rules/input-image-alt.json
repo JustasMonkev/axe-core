@@ -33,5 +33,5 @@
     "implicit-label",
     "explicit-label"
   ],
-  "none": []
+  "none": ["non-descriptive-alt"]
 }

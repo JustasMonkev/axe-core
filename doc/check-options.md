@@ -19,6 +19,7 @@
   - [page-no-duplicate-main](#page-no-duplicate-main)
   - [duplicate-img-label](#duplicate-img-label)
   - [label-content-name-mismatch](#label-content-name-mismatch)
+  - [non-descriptive-alt](#non-descriptive-alt)
   - [has-lang](#has-lang)
   - [valid-lang](#valid-lang)
   - [frame-tested](#frame-tested)
@@ -385,6 +386,13 @@ th</code></pre>
 | --------------------- | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pixelThreshold`      | `0.1`   | Percent of difference in pixel data or pixel width required to determine if a font is a ligature font. Ligature fonts are ignored when comparing the label to the content |
 | `occurrenceThreshold` | `3`     | Number of times the font is encountered before auto-assigning the font as a ligature or not                                                                               |
+
+### non-descriptive-alt
+
+| Option         | Default                                                                                                                             | Description                                                                                                                                                                    |
+| -------------- | :---------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `extensions`   | <pre lang=js>['apng', 'avif', 'bmp', 'gif', 'heic', 'ico', 'jfif', 'jpeg', 'jpg', 'png', 'svg', 'tif', 'tiff', 'webp']</pre>        | File extensions, without the dot, of images. A text alternative without spaces that ends in one of them, such as `IMG_0423.jpg` or `/img/hero.png`, is reported as a file name |
+| `placeholders` | <pre lang=js>['alt', 'alt text', 'blank', 'graphic', 'image', 'img', 'photo', 'picture', 'placeholder', 'spacer', 'untitled']</pre> | Text that is not an alternative to any image. A text alternative that is one of them, ignoring case and extra whitespace, is reported                                          |
 
 ### has-lang
 

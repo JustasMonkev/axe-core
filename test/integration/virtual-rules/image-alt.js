@@ -167,4 +167,44 @@ describe('image-alt virtual-rule', () => {
     assert.lengthOf(results.violations, 1);
     assert.lengthOf(results.incomplete, 0);
   });
+
+  it('should fail when alt is a file name', () => {
+    const results = axe.runVirtualRule('image-alt', {
+      nodeName: 'img',
+      attributes: {
+        alt: 'IMG_0423.jpg'
+      }
+    });
+
+    assert.lengthOf(results.passes, 0);
+    assert.lengthOf(results.violations, 1);
+    assert.lengthOf(results.incomplete, 0);
+  });
+
+  it('should pass when aria-label overrides a file name alt', () => {
+    const results = axe.runVirtualRule('image-alt', {
+      nodeName: 'img',
+      attributes: {
+        alt: 'IMG_0423.jpg',
+        'aria-label': 'Company logo'
+      }
+    });
+
+    assert.lengthOf(results.passes, 1);
+    assert.lengthOf(results.violations, 0);
+    assert.lengthOf(results.incomplete, 0);
+  });
+
+  it('should fail when alt is placeholder text', () => {
+    const results = axe.runVirtualRule('image-alt', {
+      nodeName: 'img',
+      attributes: {
+        alt: 'image'
+      }
+    });
+
+    assert.lengthOf(results.passes, 0);
+    assert.lengthOf(results.violations, 1);
+    assert.lengthOf(results.incomplete, 0);
+  });
 });

@@ -31,5 +31,5 @@
     "non-empty-title",
     "presentational-role"
   ],
-  "none": ["alt-space-value"]
+  "none": ["alt-space-value", "non-descriptive-alt"]
 }
