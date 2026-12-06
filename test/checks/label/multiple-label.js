@@ -217,6 +217,48 @@ describe('multiple-label', () => {
     assert.deepEqual(checkContext._relatedNodes, [l1, l2]);
   });
 
+  it('should return undefined if there are multiple explicit labels for an id with special characters', () => {
+    fixtureSetup(html`
+      <label for='1 "a"\\b'>Foo</label>
+      <label for='1 "a"\\b'>Bar</label>
+      <input type="text" id='1 "a"\\b' />
+    `);
+    const target = fixture.querySelector('input');
+    assert.isUndefined(
+      axe.testUtils
+        .getCheckEvaluate('multiple-label')
+        .call(
+          checkContext,
+          target,
+          undefined,
+          axe.utils.getNodeFromTree(target)
+        )
+    );
+    assert.lengthOf(checkContext._relatedNodes, 2);
+  });
+
+  it('should only consider labels for "null" for a field without an id', () => {
+    fixtureSetup(html`
+      <label for="null">Foo</label>
+      <label for="">Bar</label>
+      <input type="text" />
+    `);
+    const target = fixture.querySelector('input');
+    assert.isFalse(
+      axe.testUtils
+        .getCheckEvaluate('multiple-label')
+        .call(
+          checkContext,
+          target,
+          undefined,
+          axe.utils.getNodeFromTree(target)
+        )
+    );
+    assert.deepEqual(checkContext._relatedNodes, [
+      fixture.querySelector('label')
+    ]);
+  });
+
   it('should return false if there an implicit label uses for attribute', () => {
     fixtureSetup(
       '<label for="target">Foo<input type="text" id="target"></label>'

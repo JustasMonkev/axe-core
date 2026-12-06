@@ -51,6 +51,26 @@ describe('explicit-label', () => {
     assert.isFalse(checkEvaluate.apply(checkContext, params));
   });
 
+  it('finds the label of an id with characters that are special in selectors', () => {
+    fixtureSetup(html`
+      <label for='1 "a"\\b&apos;s]'>Text</label>
+      <input type="text" id='1 "a"\\b&apos;s]' />
+    `);
+    const vNode = axe.utils.querySelectorAll(axe._tree, 'input')[0];
+    assert.isTrue(
+      checkEvaluate.call(checkContext, vNode.actualNode, {}, vNode)
+    );
+    assert.lengthOf(checkContext._relatedNodes, 1);
+  });
+
+  it('does not find the label of an id that only differs in case', () => {
+    const params = checkSetup(html`
+      <label for="Target">Text</label>
+      <input type="text" id="target" />
+    `);
+    assert.isFalse(checkEvaluate.apply(checkContext, params));
+  });
+
   it('should work for multiple labels', () => {
     const params = checkSetup(
       '<label for="target"></label><label for="target">Text</label><input type="text" id="target">'
