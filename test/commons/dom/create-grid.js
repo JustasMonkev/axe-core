@@ -177,6 +177,65 @@ describe('create-grid', () => {
     });
   });
 
+  describe('cells', () => {
+    function countInCells(grid, vNode) {
+      let count = 0;
+      grid.loopGridPosition(grid.boundaries, cell => {
+        count += cell.filter(cellNode => cellNode === vNode).length;
+      });
+      return count;
+    }
+
+    it('adds an element with multiple client rects to a cell once', () => {
+      const vNode = queryFixture(html`
+        <div style="width: 60px">
+          <span id="target">Hello world hello world hello world</span>
+        </div>
+      `);
+      createGrid();
+      assert.isAbove(vNode.clientRects.length, 1);
+      assert.equal(countInCells(vNode._grid, vNode), 1);
+    });
+
+    it('adds an element less than a pixel wide on a cell edge to the cells on both sides', () => {
+      const vNode = queryFixture(html`
+        <div
+          id="target"
+          style="position: fixed; top: 0; left: ${gridSize}px; width: 0.5px; height: 10px"
+        ></div>
+      `);
+      createGrid();
+      assert.deepEqual(findPositions(vNode._grid, vNode), [
+        { col: 0, row: 0 },
+        { col: 1, row: 0 }
+      ]);
+    });
+
+    it('grows the boundaries to include every element', () => {
+      fixtureSetup(html`
+        <div
+          id="top"
+          style="position: fixed; top: -${gridSize / 2}px; left: 0; width: 10px; height: ${gridSize}px"
+        ></div>
+        <div
+          id="right"
+          style="position: fixed; top: 0; left: ${gridSize * 3}px; width: 10px; height: 10px"
+        ></div>
+      `);
+      createGrid();
+      const vTop = axe.utils.getNodeFromTree(document.getElementById('top'));
+      const vRight = axe.utils.getNodeFromTree(
+        document.getElementById('right')
+      );
+      assert.strictEqual(vTop._grid, vRight._grid);
+      const { boundaries } = vTop._grid;
+      assert.equal(boundaries.top, -1);
+      assert.equal(boundaries.left, 0);
+      assert.equal(boundaries.right, 3);
+      assert.equal(boundaries.bottom, 0);
+    });
+  });
+
   describe('hidden elements', () => {
     beforeEach(() => {
       // Ensure the fixture itself is part of the grid, even if its content isn't
