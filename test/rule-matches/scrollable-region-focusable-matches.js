@@ -83,6 +83,30 @@ describe('scrollable-region-focusable-matches', () => {
     assert.isTrue(actual);
   });
 
+  it('returns true when only overflow-y is scroll and content overflows vertically', () => {
+    const target = queryFixture(
+      '<p id="target" style="width: 12em; height: 2em; overflow-x: hidden; overflow-y: scroll;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>'
+    );
+    const actual = rule.matches(target.actualNode, target);
+    assert.isTrue(actual);
+  });
+
+  it('returns true when only overflow-x is auto and content overflows horizontally', () => {
+    const target = queryFixture(
+      '<p id="target" style="width: 12em; overflow-x: auto; overflow-y: hidden; white-space: nowrap;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>'
+    );
+    const actual = rule.matches(target.actualNode, target);
+    assert.isTrue(actual);
+  });
+
+  it('returns false when only overflow-x is auto and content overflows vertically', () => {
+    const target = queryFixture(
+      '<p id="target" style="width: 12em; height: 2em; overflow-x: auto; overflow-y: hidden;">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>'
+    );
+    const actual = rule.matches(target.actualNode, target);
+    assert.isFalse(actual);
+  });
+
   it('returns false when element overflow is scroll but has no content', () => {
     const target = queryFixture(
       '<div id="target" style="width: 12em; height: 2em; border: dotted; overflow: scroll;"><div style="height: 15rem"></div></div>'
