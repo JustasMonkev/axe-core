@@ -70,6 +70,27 @@ describe('label-content-name-mismatch-matches tests', () => {
     assert.isTrue(actual);
   });
 
+  it('returns true if element has accessible name via elementInternals `aria-label`', () => {
+    const vNode = queryFixture(html`
+      <testutils-element id="target" with-aria-label="Until">
+        Until the very end.
+      </testutils-element>
+    `);
+    const actual = rule.matches(vNode.actualNode, vNode);
+    assert.isTrue(actual);
+  });
+
+  it('returns true if element has accessible name via elementInternals `aria-labelledby`', () => {
+    const vNode = queryFixture(html`
+      <div id="foo">Foo text</div>
+      <testutils-element id="target" with-aria-labelledby="foo">
+        some content
+      </testutils-element>
+    `);
+    const actual = rule.matches(vNode.actualNode, vNode);
+    assert.isTrue(actual);
+  });
+
   it('returns false if element has empty accessible name (`aria-labelledby`)', () => {
     const vNode = queryFixture(html`
       <div role="button" id="target" aria-labelledby="foo">some content</div>
