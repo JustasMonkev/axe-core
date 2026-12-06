@@ -114,4 +114,42 @@ describe('avoid-inline-spacing-matches', () => {
     `);
     assert.isTrue(rule.matches(vNode.actualNode, vNode));
   });
+  it('returns the same result for nested elements with a style attribute', () => {
+    const vNode = queryFixture(html`
+      <div id="target" style="word-spacing: 0.1em !important">
+        <div id="empty" style="word-spacing: 0.1em !important"></div>
+        <div id="hidden" style="display: none">
+          <p style="word-spacing: 0.1em !important">Hidden</p>
+        </div>
+        <div id="inner" style="word-spacing: 0.1em !important">
+          <p>Hello</p>
+        </div>
+      </div>
+    `);
+    const [empty, hidden, inner] = ['#empty', '#hidden', '#inner'].map(
+      selector => axe.utils.querySelectorAll(vNode, selector)[0]
+    );
+    const hiddenP = hidden.children.find(child => child.props.nodeType === 1);
+    assert.isTrue(rule.matches(vNode.actualNode, vNode));
+    assert.isFalse(rule.matches(empty.actualNode, empty));
+    assert.isFalse(rule.matches(hiddenP.actualNode, hiddenP));
+    assert.isTrue(rule.matches(inner.actualNode, inner));
+    // repeated calls return the same result
+    assert.isTrue(rule.matches(vNode.actualNode, vNode));
+    assert.isFalse(rule.matches(empty.actualNode, empty));
+  });
+
+  it('works with virtual nodes without an actual node', () => {
+    const vNode = new axe.SerialVirtualNode({
+      nodeName: 'p',
+      attributes: { style: 'word-spacing: 0.1em !important' }
+    });
+    const text = new axe.SerialVirtualNode({
+      nodeName: '#text',
+      nodeValue: 'Hello'
+    });
+    text.parent = vNode;
+    vNode.children = [text];
+    assert.isTrue(rule.matches(null, vNode));
+  });
 });
