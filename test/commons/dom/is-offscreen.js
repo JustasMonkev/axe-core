@@ -50,6 +50,29 @@ describe('dom.isOffscreen', () => {
     assert.isTrue(isOffscreen(vNode));
   });
 
+  it('should detect elements positioned outside the top edge without a virtual tree', () => {
+    fixture.innerHTML =
+      '<div id="target" style="position: absolute; height: 50px; top: -50px;">Offscreen?</div>';
+    assert.isTrue(isOffscreen(document.getElementById('target')));
+  });
+
+  it('should detect elements positioned outside the left edge without a virtual tree', () => {
+    fixture.innerHTML =
+      '<div id="target" style="position: absolute; width: 50px; left: -51px;">Offscreen?</div>';
+    assert.isTrue(isOffscreen(document.getElementById('target')));
+  });
+
+  it('should reuse the document measurements for other nodes of the same tree', () => {
+    fixtureSetup(html`
+      <div id="onscreen">Onscreen</div>
+      <div id="offscreen" style="position: absolute; width: 50px; left: -51px;">
+        Offscreen?
+      </div>
+    `);
+    assert.isFalse(isOffscreen(document.getElementById('onscreen')));
+    assert.isTrue(isOffscreen(document.getElementById('offscreen')));
+  });
+
   it('should never detect elements positioned outside the bottom edge', () => {
     const vNode = queryFixture(
       '<div id="target" style="position: absolute; height: 50px; bottom: -501px;">Offscreen?</div>'
