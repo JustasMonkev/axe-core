@@ -61,6 +61,34 @@ describe('text.visible', () => {
       assert.equal(visibleVirtual(tree[0]), 'Hello Hi');
     });
 
+    it('should keep whitespace between text nodes in non-recursive calls', () => {
+      fixture.innerHTML = '<div>Hello</div>';
+      const div = fixture.firstChild;
+      div.appendChild(document.createTextNode('\n'));
+      div.appendChild(document.createTextNode('Hi'));
+      const tree = axe.utils.getFlattenedTree(div);
+      assert.equal(visibleVirtual(tree[0], null, true), 'Hello\nHi');
+    });
+
+    it('should return an empty string for hidden text with whitespace in non-recursive calls', () => {
+      fixture.innerHTML = '<div style="visibility: hidden">Hello</div>';
+      const div = fixture.firstChild;
+      div.appendChild(document.createTextNode('\n'));
+      div.appendChild(document.createTextNode('Hi'));
+      const tree = axe.utils.getFlattenedTree(div);
+      assert.equal(visibleVirtual(tree[0], null, true), '');
+    });
+
+    it('should return an empty string for whitespace in non-recursive calls', () => {
+      fixture.innerHTML = html`
+        <div>
+          <span>Hi</span>
+        </div>
+      `;
+      const tree = axe.utils.getFlattenedTree(fixture.firstElementChild);
+      assert.equal(visibleVirtual(tree[0], null, true), '');
+    });
+
     it('should not return elements with display: none', () => {
       fixture.innerHTML =
         'Hello<span style="display: none;"><span>Hi</span></span>';
