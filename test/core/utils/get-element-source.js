@@ -243,4 +243,76 @@ describe('axe.utils.getElementSource', () => {
       assert.equal(result, '<div class="foo" id="target">');
     });
   });
+
+  describe('large elements', () => {
+    function countOuterHtmlReads(element) {
+      const descriptor = Object.getOwnPropertyDescriptor(
+        Element.prototype,
+        'outerHTML'
+      );
+      const counter = { reads: 0 };
+      Object.defineProperty(element, 'outerHTML', {
+        configurable: true,
+        get() {
+          counter.reads++;
+          return descriptor.get.call(this);
+        }
+      });
+      return counter;
+    }
+
+    it('should not serialize an element that is certainly too long', () => {
+      const vNode = queryFixture(
+        html`<div id="target" class="foo">
+          ${'<p>Hello world</p>'.repeat(50)}
+        </div>`
+      );
+      const counter = countOuterHtmlReads(vNode.actualNode);
+      const result = getElementSource(vNode.actualNode);
+      assert.equal(result, '<div id="target" class="foo">');
+      assert.equal(counter.reads, 0);
+    });
+
+    it('should count comments towards the length', () => {
+      const vNode = queryFixture(
+        `<div id="target"><!--${'x'.repeat(300)}--></div>`
+      );
+      const counter = countOuterHtmlReads(vNode.actualNode);
+      assert.equal(getElementSource(vNode.actualNode), '<div id="target">');
+      assert.equal(counter.reads, 0);
+    });
+
+    it('should serialize an element that may be short enough', () => {
+      const vNode = queryFixture('<div id="target"><b>Hello</b></div>');
+      const counter = countOuterHtmlReads(vNode.actualNode);
+      assert.equal(
+        getElementSource(vNode.actualNode),
+        '<div id="target"><b>Hello</b></div>'
+      );
+      assert.equal(counter.reads, 1);
+    });
+
+    it('should truncate an element that escaping makes too long', () => {
+      // 280 characters fit, but each & is serialized as &amp;
+      const vNode = queryFixture(
+        `<div id="target">${'&amp;'.repeat(280)}</div>`
+      );
+      assert.equal(getElementSource(vNode.actualNode), '<div id="target">');
+    });
+
+    it('should not stop at the end of the first child', () => {
+      const vNode = queryFixture(
+        `<div id="target"><span></span>${'x'.repeat(300)}</div>`
+      );
+      assert.equal(getElementSource(vNode.actualNode), '<div id="target">');
+    });
+
+    it('should handle elements with a very large number of children', () => {
+      const el = document.createElement('div');
+      for (let i = 0; i < 100000; i++) {
+        el.appendChild(document.createElement('br'));
+      }
+      assert.equal(getElementSource(el), '<div>');
+    });
+  });
 });
