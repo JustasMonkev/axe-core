@@ -214,6 +214,18 @@ describe('dom.visibility-methods', () => {
       const vNode = queryFixture('<div id="target">scroll hidden</div>');
       assert.isFalse(scrollHidden(vNode));
     });
+
+    it('should not read the scroll size of an element with a width and height', () => {
+      const vNode = queryFixture(
+        '<div id="target" style="overflow: scroll; width: 100px; height: 100px">scroll hidden</div>'
+      );
+      Object.defineProperty(vNode.actualNode, 'scrollWidth', {
+        get() {
+          throw new Error('scrollWidth should not be read');
+        }
+      });
+      assert.isFalse(scrollHidden(vNode));
+    });
   });
 
   describe('overflowHidden', () => {
