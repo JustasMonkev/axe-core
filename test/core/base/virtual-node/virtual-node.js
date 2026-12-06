@@ -188,6 +188,39 @@ describe('VirtualNode', () => {
         const vNode = new VirtualNode(node);
         assert.deepEqual(vNode.attrNames, []);
       });
+
+      it('should work with a clobbered getAttributeNames', () => {
+        node = document.createElement('form');
+        node.setAttribute('id', '123');
+        node.innerHTML = '<input name="getAttributeNames" />';
+        const vNode = new VirtualNode(node);
+
+        assert.deepEqual(vNode.attrNames, ['id']);
+      });
+
+      it('should work with clobbered getAttributeNames and attributes', () => {
+        node = document.createElement('form');
+        node.setAttribute('id', '123');
+        node.innerHTML =
+          '<input name="getAttributeNames" /><select name="attributes"></select>';
+        const vNode = new VirtualNode(node);
+
+        assert.deepEqual(vNode.attrNames, ['id']);
+      });
+
+      it('should return qualified names in attribute order', () => {
+        node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        node.setAttribute('role', 'img');
+        node.setAttributeNS(
+          'http://www.w3.org/1999/xlink',
+          'xlink:href',
+          '#foo'
+        );
+        node.setAttribute('aria-label', 'foo');
+        const vNode = new VirtualNode(node);
+
+        assert.deepEqual(vNode.attrNames, ['role', 'xlink:href', 'aria-label']);
+      });
     });
 
     describe('nodeIndex', () => {
@@ -379,6 +412,49 @@ describe('VirtualNode', () => {
         vNode.getComputedStylePropertyValue('prop');
         assert.equal(computedCount, 1);
         assert.equal(propertyCount, 1);
+      });
+
+      it('should cache each property separately', () => {
+        const calls = [];
+        window.getComputedStyle = () => {
+          return {
+            getPropertyValue: prop => {
+              calls.push(prop);
+              return prop + '-value';
+            }
+          };
+        };
+        const vNode = new VirtualNode(node);
+        assert.equal(
+          vNode.getComputedStylePropertyValue('display'),
+          'display-value'
+        );
+        assert.equal(
+          vNode.getComputedStylePropertyValue('position'),
+          'position-value'
+        );
+        assert.equal(
+          vNode.getComputedStylePropertyValue('display'),
+          'display-value'
+        );
+        assert.deepEqual(calls, ['display', 'position']);
+      });
+
+      it('should not return inherited object properties', () => {
+        window.getComputedStyle = () => {
+          return {
+            getPropertyValue: prop => prop + '-value'
+          };
+        };
+        const vNode = new VirtualNode(node);
+        assert.equal(
+          vNode.getComputedStylePropertyValue('constructor'),
+          'constructor-value'
+        );
+        assert.equal(
+          vNode.getComputedStylePropertyValue('toString'),
+          'toString-value'
+        );
       });
     });
 
