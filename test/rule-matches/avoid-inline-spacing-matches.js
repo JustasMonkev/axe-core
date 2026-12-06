@@ -97,4 +97,21 @@ describe('avoid-inline-spacing-matches', () => {
     );
     assert.isTrue(rule.matches(vNode.actualNode, vNode));
   });
+
+  it('returns false for an element with only non-breaking spaces and line breaks', () => {
+    const vNode = queryFixture(
+      '<div id="target" style="letter-spacing: 0.1em !important">&nbsp; <br /> &nbsp;</div>'
+    );
+    assert.isFalse(rule.matches(vNode.actualNode, vNode));
+  });
+
+  it('returns true when visible text follows text in a hidden descendant', () => {
+    const vNode = queryFixture(html`
+      <div id="target" style="word-spacing: 0.1em !important">
+        <p style="display: none">Hidden</p>
+        <p>Visible</p>
+      </div>
+    `);
+    assert.isTrue(rule.matches(vNode.actualNode, vNode));
+  });
 });
