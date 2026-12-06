@@ -667,4 +667,21 @@ describe('color-contrast-matches', () => {
       assert.isFalse(rule.matches(target, axe.utils.getNodeFromTree(target)));
     });
   });
+
+  it('reuses the result for the same virtual node', () => {
+    fixture.innerHTML = '<div id="target">My text</div>';
+    const target = fixture.querySelector('#target');
+    axe.testUtils.flatTreeSetup(fixture);
+    const vNode = axe.utils.getNodeFromTree(target);
+    assert.isTrue(rule.matches(target, vNode));
+
+    // color-contrast-enhanced runs the same matcher on the same nodes
+    target.textContent = '';
+    const enhanced = axe.utils.getRule('color-contrast-enhanced');
+    assert.isTrue(enhanced.matches(target, vNode));
+
+    axe.testUtils.flatTreeSetup(fixture);
+    const newVNode = axe.utils.getNodeFromTree(target);
+    assert.isFalse(enhanced.matches(target, newVNode));
+  });
 });
