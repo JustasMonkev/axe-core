@@ -114,4 +114,16 @@ describe('visually-sort', () => {
 
     assert.isAbove(visuallySort(vNodeA, vNodeB), 0);
   });
+
+  it('returns the same order when nodes are compared again', () => {
+    const vNodeA = querySelectorAll(root, '#8')[0];
+    const vNodeB = querySelectorAll(root, '#shadow-host')[0].children[0];
+    const vNodeC = querySelectorAll(root, '#7')[0];
+
+    assert.isAbove(visuallySort(vNodeA, vNodeB), 0);
+    assert.isBelow(visuallySort(vNodeB, vNodeA), 0);
+    assert.isAbove(visuallySort(vNodeA, vNodeC), 0);
+    assert.isAbove(visuallySort(vNodeA, vNodeB), 0);
+    assert.isBelow(visuallySort(vNodeC, vNodeA), 0);
+  });
 });

@@ -18,6 +18,38 @@ describe('dom.getElementStack', () => {
     fixture.innerHTML = '';
   });
 
+  describe('rounding', () => {
+    it('rounds down the edges of client rects and the center point', () => {
+      fixture.innerHTML = html`
+        <div
+          id="target"
+          style="position: absolute; top: 0; left: 10.6px; width: 20px; height: 20px"
+        ></div>
+        <div
+          id="rounded-out"
+          style="position: absolute; top: 0; left: 0; width: 20.9px; height: 20px"
+        ></div>
+        <div
+          id="rounded-in"
+          style="position: absolute; top: 0; left: 20.9px; width: 20px; height: 20px"
+        ></div>
+      `;
+      axe.testUtils.flatTreeSetup(fixture);
+      const target = fixture.querySelector('#target');
+      // the center x of 20.6 is in rounded-out (0 - 20.9) and not in
+      // rounded-in (20.9 - 40.9), but rounded down it is the other way around
+      assert.deepEqual(mapToIDs(getElementStack(target)), [
+        'rounded-in',
+        'target'
+      ]);
+      // the same when stacks are calculated again
+      assert.deepEqual(mapToIDs(getElementStack(target)), [
+        'rounded-in',
+        'target'
+      ]);
+    });
+  });
+
   describe('stack order', () => {
     it('should return stack in DOM order of non-positioned elements', () => {
       fixture.innerHTML = html`
