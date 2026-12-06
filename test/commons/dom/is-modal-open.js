@@ -70,6 +70,28 @@ describe('dom.isModalOpen', () => {
     assert.isUndefined(isModalOpen());
   });
 
+  it('does not search for a modal again when none was found', () => {
+    fixtureSetup('<div>Modal</div>');
+    const spy = sinon.spy(document, 'elementsFromPoint');
+    try {
+      assert.isUndefined(isModalOpen());
+      const callCount = spy.callCount;
+      assert.isAbove(callCount, 0);
+      assert.isUndefined(isModalOpen());
+      assert.equal(spy.callCount, callCount);
+    } finally {
+      spy.restore();
+    }
+  });
+
+  it('searches again when no modal was found with a different modalPercent', () => {
+    fixtureSetup(
+      '<div style="position: absolute; top: 20%; left: 20%; width: 60%; height: 60%">Modal</div>'
+    );
+    assert.isUndefined(isModalOpen());
+    assert.isTrue(isModalOpen({ modalPercent: 0.5 }));
+  });
+
   it('returns undefined if there is a hidden element with role=dialog', () => {
     fixtureSetup('<div role="dialog" style="display: none">Modal</div>');
     assert.isUndefined(isModalOpen());
