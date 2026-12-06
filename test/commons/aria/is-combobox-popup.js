@@ -124,6 +124,119 @@ describe('isComboboxPopup', () => {
     });
   }
 
+  describe('referencing ids', () => {
+    it('is true when the id is one of several ids', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="foo target bar"></div>
+          <div role="listbox" id="target"></div>`
+      );
+      assert.isTrue(isComboboxPopup(vNode));
+    });
+
+    it('splits ids on tabs and newlines', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-owns="foo&#9;target&#10;bar"></div>
+          <div role="listbox" id="target"></div>`
+      );
+      assert.isTrue(isComboboxPopup(vNode));
+    });
+
+    it('does not split ids on non-breaking spaces', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="foo&nbsp;target"></div>
+          <div role="listbox" id="target"></div>`
+      );
+      assert.isFalse(isComboboxPopup(vNode));
+    });
+
+    it('is false when the id only partially matches', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="target-1 my-target"></div>
+          <div role="listbox" id="target"></div>`
+      );
+      assert.isFalse(isComboboxPopup(vNode));
+    });
+
+    it('matches ids case-sensitively', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="TARGET"></div>
+          <div role="listbox" id="target"></div>`
+      );
+      assert.isFalse(isComboboxPopup(vNode));
+    });
+
+    it('is true when any of the referencing elements is a combobox', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox button" aria-controls="target"></div>
+          <select role="combobox" aria-controls="target"></select>
+          <div role="combobox" aria-owns="target"></div>
+          <div role="listbox" id="target"></div>`
+      );
+      assert.isTrue(isComboboxPopup(vNode));
+    });
+
+    it('is true for each popup referenced by the same combobox', () => {
+      queryFixture(
+        html`<div role="combobox" aria-controls="target popup2"></div>
+          <div role="listbox" id="target"></div>
+          <div role="tree" id="popup2"></div>
+          <div role="tree" id="popup3"></div>`
+      );
+      const popup2 = axe.utils.querySelectorAll(axe._tree[0], '#popup2')[0];
+      const popup3 = axe.utils.querySelectorAll(axe._tree[0], '#popup3')[0];
+      const target = axe.utils.querySelectorAll(axe._tree[0], '#target')[0];
+      assert.isTrue(isComboboxPopup(target));
+      assert.isTrue(isComboboxPopup(popup2));
+      assert.isFalse(isComboboxPopup(popup3));
+    });
+
+    it('works with ids that contain selector characters', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="a.b:c[d]#e'f"></div>
+          <div role="listbox" id="a.b:c[d]#e'f"></div>`,
+        '[role=listbox]'
+      );
+      assert.isTrue(isComboboxPopup(vNode));
+    });
+
+    it('handles ids with selector escapes the same as querySelectorAll', () => {
+      // [aria-controls~="a\62"] matches aria-controls="ab"
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="ab"></div>
+          <div role="listbox" id="a\\62"></div>`,
+        '[role=listbox]'
+      );
+      assert.isTrue(isComboboxPopup(vNode));
+    });
+
+    it('only finds comboboxes in the same shadow root', () => {
+      const vNode = queryFixture(
+        html`<div role="combobox" aria-controls="target"></div>
+          <div id="shadow">
+            <template shadowrootmode="open">
+              <div role="listbox" id="target"></div>
+            </template>
+          </div>`
+      );
+      assert.isFalse(isComboboxPopup(vNode));
+    });
+
+    it('finds comboboxes per shadow root', () => {
+      const shadowPopup = queryFixture(
+        html`<div role="listbox" id="target" class="light"></div>
+          <div id="shadow">
+            <template shadowrootmode="open">
+              <div role="combobox" aria-controls="target"></div>
+              <div role="listbox" id="target"></div>
+            </template>
+          </div>`
+      );
+      const lightPopup = axe.utils.querySelectorAll(axe._tree[0], '.light')[0];
+      assert.isTrue(isComboboxPopup(shadowPopup));
+      assert.isFalse(isComboboxPopup(lightPopup));
+    });
+  });
+
   describe('options.popupRoles', () => {
     it('allows custom popup roles', () => {
       const vNode = queryFixture(
