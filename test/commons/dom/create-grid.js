@@ -283,6 +283,39 @@ describe('create-grid', () => {
   });
 
   describe('subGrids', () => {
+    it('does not set the .subGrid property on overflowing elements that can not scroll', () => {
+      fixture = fixtureSetup(html`
+        <div style="overflow: hidden; height: 100px;">
+          <span style="display: inline-block; height: 300px" id="x">x</span>
+        </div>
+      `);
+      createGrid();
+      const vOverflow = fixture.children[1];
+      assert.isUndefined(vOverflow._subGrid);
+    });
+
+    it('does not set the .subGrid property on scrollable elements that do not overflow', () => {
+      fixture = fixtureSetup(html`
+        <div style="overflow: auto; height: 100px;">
+          <span style="display: inline-block; height: 50px" id="x">x</span>
+        </div>
+      `);
+      createGrid();
+      const vOverflow = fixture.children[1];
+      assert.isUndefined(vOverflow._subGrid);
+    });
+
+    it('sets the .subGrid property when only overflow-y can scroll', () => {
+      fixture = fixtureSetup(html`
+        <div style="overflow-x: hidden; overflow-y: auto; height: 100px;">
+          <span style="display: inline-block; height: 300px" id="x">x</span>
+        </div>
+      `);
+      createGrid();
+      const vOverflow = fixture.children[1];
+      assert.isDefined(vOverflow._subGrid);
+    });
+
     it('sets the .subGrid property', () => {
       fixture = fixtureSetup(html`
         <div style="overflow: scroll; height: 100px;">
