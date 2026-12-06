@@ -444,6 +444,83 @@ describe('aria.getRole', () => {
     });
   });
 
+  describe('caching', () => {
+    it('caches the role on the virtual node', () => {
+      const node = document.createElement('div');
+      node.setAttribute('role', 'button');
+      const vNode = flatTreeSetup(node)[0];
+      assert.equal(aria.getRole(vNode), 'button');
+
+      // the DOM is static while the virtual tree exists
+      node.setAttribute('role', 'link');
+      assert.equal(aria.getRole(vNode), 'button');
+      assert.equal(aria.getRole(node), 'button');
+    });
+
+    it('resolves the role again for a new virtual tree', () => {
+      const node = document.createElement('div');
+      node.setAttribute('role', 'button');
+      flatTreeSetup(node);
+      assert.equal(aria.getRole(node), 'button');
+
+      node.setAttribute('role', 'link');
+      flatTreeSetup(node);
+      assert.equal(aria.getRole(node), 'link');
+    });
+
+    it('caches roles separately for each option that changes the role', () => {
+      const node = document.createElement('section');
+      node.setAttribute('role', 'doc-chapter');
+      const vNode = flatTreeSetup(node)[0];
+
+      assert.isNull(aria.getRole(vNode));
+      assert.equal(aria.getRole(vNode, { dpub: true }), 'doc-chapter');
+      assert.isNull(aria.getRole(vNode, { noImplicit: true }));
+      assert.equal(
+        aria.getRole(vNode, { noImplicit: true, dpub: true }),
+        'doc-chapter'
+      );
+      assert.isNull(aria.getRole(vNode));
+      assert.equal(aria.getRole(vNode, { dpub: true }), 'doc-chapter');
+    });
+
+    it('caches fallback and abstract roles separately', () => {
+      const node = document.createElement('div');
+      node.setAttribute('role', 'section button');
+      const vNode = flatTreeSetup(node)[0];
+
+      assert.isNull(aria.getRole(vNode));
+      assert.equal(aria.getRole(vNode, { fallback: true }), 'button');
+      assert.equal(
+        aria.getRole(vNode, { fallback: true, abstracts: true }),
+        'section'
+      );
+      assert.isNull(aria.getRole(vNode, { abstracts: true }));
+      assert.equal(aria.getRole(vNode, { fallback: true }), 'button');
+    });
+
+    it('applies noPresentational to a cached role', () => {
+      fixture.innerHTML = '<ul role="none"><li id="target">foo</li></ul>';
+      flatTreeSetup(fixture);
+      const node = fixture.querySelector('#target');
+
+      assert.equal(aria.getRole(node), 'none');
+      assert.isNull(aria.getRole(node, { noPresentational: true }));
+      assert.equal(aria.getRole(node), 'none');
+    });
+
+    it('treats options by their truthiness', () => {
+      const node = document.createElement('section');
+      node.setAttribute('role', 'doc-chapter');
+      const vNode = flatTreeSetup(node)[0];
+
+      assert.equal(aria.getRole(vNode, { dpub: 1 }), 'doc-chapter');
+      assert.equal(aria.getRole(vNode, { dpub: true }), 'doc-chapter');
+      assert.isNull(aria.getRole(vNode, { dpub: 0 }));
+      assert.isNull(aria.getRole(vNode, { dpub: false }));
+    });
+  });
+
   describe('SerialVirtualNode', () => {
     it('works with the SerialVirtualNode', () => {
       const vNode = new axe.SerialVirtualNode({
